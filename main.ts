@@ -1,4 +1,5 @@
-// Sunny Isle Courier entry: bright 3D open-world delivery game on one island.
+// ISLAND RUN / Sunny Isle Courier: 590-node road graph, golden shortest route,
+// near/mid/far contracts and battery trade-offs on one bright open-world island.
 // game/ is plain static files a desktop browser loads offline; this program copies game/
 // and screenshots/ to /output and writes /output/dossier.json with the vendored library.
 // Serve locally with `node serve.ts`, then open http://localhost:8080.
@@ -28,4 +29,4 @@ try {
   if (e instanceof DossierError) { console.error(e.message); process.exit(1); }
   throw e;
 }
-console.log('Sunny Isle Courier (5 districts, 12 landmarks, 96 parcels) dossier written to', out);
+console.log('ISLAND RUN (590 nodes, 14 roads, 96 parcels, near/mid/far contracts) dossier written to', out);
