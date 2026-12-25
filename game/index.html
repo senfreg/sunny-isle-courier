@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sunny Isle Courier — Open World Delivery Adventure</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="hud"></canvas>
+<div id="banner">
+  <h1>SUNNY ISLE COURIER</h1>
+  <p>ONE ISLAND · 5 DISTRICTS · 12 LANDMARKS · 96 PARCELS — RIDE ANYWHERE!</p>
+</div>
+<div id="quest"></div>
+<div id="stats"></div>
+<div id="cards">
+  <button data-choice="coast">COAST ROAD<small>fast · +battery</small></button>
+  <button data-choice="market">MARKET SHORTCUT<small>crowded · +coins</small></button>
+  <button data-choice="summit">SUMMIT TRAIL<small>steep · +stars</small></button>
+</div>
+<div id="toast"></div>
+<div id="help">WASD move · mouse drag camera · E scooter · F deliver · Shift sprint · Space hop · M map</div>
+<script src="src/config.js"></script>
+<script src="src/world.js"></script>
+<script src="src/scene3d.js"></script>
+<script src="src/quests.js"></script>
+<script src="src/hud.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>

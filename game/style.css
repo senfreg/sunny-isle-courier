@@ -1,0 +1,27 @@
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:#79c7f2;font-family:Verdana,Geneva,sans-serif}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hud{pointer-events:none}
+#banner{position:absolute;top:0;left:0;right:0;text-align:center;padding:8px 10px 7px;color:#fff;
+ background:linear-gradient(180deg,#ff9f1c,#ff6b35);border-bottom:5px solid #ffd60a;
+ text-shadow:0 3px 0 rgba(120,40,0,.35);pointer-events:none}
+#banner h1{font-size:clamp(26px,4.6vw,46px);letter-spacing:3px;line-height:1}
+#banner p{font-size:clamp(12px,1.8vw,19px);font-weight:900;letter-spacing:1px;margin-top:4px}
+#quest{position:absolute;top:96px;right:14px;width:300px;background:rgba(8,55,96,.93);color:#fff;
+ border:3px solid #ffd60a;border-radius:16px;padding:11px 14px;font-size:16px;line-height:1.45;
+ box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#quest b{color:#ffd60a;font-size:19px}
+#stats{position:absolute;top:96px;left:14px;background:rgba(255,255,255,.94);color:#08375f;
+ border-radius:16px;padding:10px 14px;font-weight:900;font-size:17px;line-height:1.5;
+ box-shadow:0 8px 24px rgba(0,0,0,.2)}
+#cards{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:10px}
+#cards button{flex:1;border:4px solid #ffb703;background:#fffdf4;color:#08375f;border-radius:18px;
+ padding:10px 6px;font:900 clamp(14px,2vw,21px) Verdana;cursor:pointer;box-shadow:0 6px 0 #d97706}
+#cards button:active{transform:translateY(4px);box-shadow:0 2px 0 #d97706}
+#cards small{display:block;color:#e63946;font-size:13px;margin-top:3px}
+#toast{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%) scale(.8);opacity:0;
+ background:#ffd60a;color:#6b3410;font-size:34px;font-weight:900;padding:16px 28px;border-radius:22px;
+ transition:.25s;pointer-events:none;text-align:center;box-shadow:0 12px 32px rgba(0,0,0,.3)}
+#toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#help{position:absolute;bottom:96px;left:50%;transform:translateX(-50%);background:rgba(8,55,96,.75);
+ color:#fff;border-radius:999px;padding:5px 14px;font-size:13px;font-weight:700;white-space:nowrap}
