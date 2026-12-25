@@ -1,9 +1,11 @@
 // Hand-written WebGL renderer: coloured boxes, prisms and discs, no libraries, offline.
 const gl = document.getElementById('gl').getContext('webgl');
-const VS = `attribute vec3 p; attribute vec3 c; uniform mat4 m; varying vec3 v;
-void main(){ v=c; gl_Position=m*vec4(p,1.0); }`;
-const FS = `precision mediump float; varying vec3 v;
-void main(){ gl_FragColor=vec4(v,1.0); }`;
+const VS = `attribute vec3 p; attribute vec3 c; uniform mat4 m; varying vec3 v; varying vec3 w;
+void main(){ v=c; w=p; gl_Position=m*vec4(p,1.0); }`;
+const FS = `precision mediump float; varying vec3 v; varying vec3 w;
+uniform vec3 cam; uniform vec3 fog;
+void main(){ float d=distance(cam,w); float f=smoothstep(380.0,1080.0,d);
+gl_FragColor=vec4(mix(v,fog,f),1.0); }`;
 function shader(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }
 const prog = gl.createProgram();
 gl.attachShader(prog, shader(gl.VERTEX_SHADER, VS));
@@ -12,6 +14,7 @@ gl.linkProgram(prog); gl.useProgram(prog);
 const buf = gl.createBuffer();
 const locP = gl.getAttribLocation(prog, 'p'), locC = gl.getAttribLocation(prog, 'c');
 const locM = gl.getUniformLocation(prog, 'm');
+const locCam = gl.getUniformLocation(prog, 'cam'), locFog = gl.getUniformLocation(prog, 'fog');
 function hex(h) { return [parseInt(h.slice(1,3),16)/255, parseInt(h.slice(3,5),16)/255, parseInt(h.slice(5,7),16)/255]; }
 function shade(c, f) { return [c[0]*f, c[1]*f, c[2]*f]; }
 let verts = [];
@@ -78,11 +81,11 @@ function drawLandmark(L, t) {
     for (let i=0;i<5;i++) box(L.x, y+i*h/5, L.z, 9-i, h/5, 9-i, i%2?'#ffffff':'#e63946');
     box(L.x, y+h, L.z, 6, 5, 6, '#ffd60a'); cone(L.x, y+h+5, L.z, 5, 6, '#08375f');
   } else if (L.kind === 'ferris') {
-    box(L.x-8,y,L.z,2.4,h*0.75,2.4,'#4361ee'); box(L.x+8,y,L.z,2.4,h*0.75,2.4,'#4361ee');
+    box(L.x,y,L.z-14,3.4,h*0.72,3.4,'#4361ee'); box(L.x,y,L.z+14,3.4,h*0.72,3.4,'#4361ee');
     for (let i=0;i<12;i++){ const a=t*0.25+i/12*Math.PI*2;
-      box(L.x+Math.cos(a)*13, y+h*0.72+Math.sin(a)*13, L.z, 4.6,4.6,4.6,
+      box(L.x, y+h*0.68+Math.sin(a)*24, L.z+Math.cos(a)*24, 7,7,7,
           ['#ff5d8f','#ffd60a','#2ec4b6','#ff9f1c'][i%4]); }
-    box(L.x,y+h*0.72-2,L.z,5,5,5,'#ffffff');
+    box(L.x,y+h*0.68-3,L.z,8,8,8,'#ffffff');
   } else if (L.kind === 'clock') {
     box(L.x,y,L.z,11,h,11,'#f4a261'); prism(L.x,y+h,L.z,14,9,14,'#264653');
     box(L.x,y+h-11,L.z+5.8,8,8,0.8,'#ffffff'); box(L.x,y+h-8,L.z+6.4,1,5,0.5,'#08375f');
@@ -117,7 +120,7 @@ function drawLandmark(L, t) {
       box(L.x+dx,y,L.z+dz,9,h*0.85,9,'#ffc8dd'); cone(L.x+dx,y+h*0.85,L.z+dz,7,11,'#9b5de5',10); }
     box(L.x,y+h*0.55,L.z,12,h*0.4,12,'#fff0f6'); cone(L.x,y+h*0.95,L.z,9,12,'#e63946',10);
   } else if (L.kind === 'volcano') {
-    cone(L.x,y-4,L.z,44,h,'#6d6875',18); cone(L.x,y+h-12,L.z,15,13,'#e63946',14);
+    cone(L.x,y-4,L.z,72,h,'#6d6875',18); cone(L.x,y+h-16,L.z,24,18,'#e63946',14);
     box(L.x,y+h-2,L.z+8,5,16,3,'#ff9f1c');
   }
 }
@@ -146,87 +149,90 @@ function drawCourier(p, t) {
   let [x,z] = at(-1.1, 0); box(x, base, z, 1.3, 4.6, 1.5, '#264653', yaw);
   [x,z] = at(1.1, 0); box(x, base, z, 1.3, 4.6, 1.5, '#264653', yaw);
   [x,z] = at(0, 0); box(x, base+4.4, z, 4.4, 5.2, 2.6, '#ff9f1c', yaw);       // jacket
-  [x,z] = at(0, -1.9); box(x, base+5.2, z, 4.8, 4.6, 1.7, '#ffd60a', yaw);   // backpack
+  [x,z] = at(0, -1.9); box(x, base+5.4, z, 3.9, 3.9, 1.5, '#ffd60a', yaw);   // backpack
   [x,z] = at(-3.0, 0.8); box(x, base+4.8, z, 1.3, 4.8, 1.3, '#ff9f1c', yaw);
   [x,z] = at(3.0, 0.8); box(x, base+4.8, z, 1.3, 4.8, 1.3, '#ff9f1c', yaw);
   [x,z] = at(0, 0); box(x, base+9.6, z, 3.7, 3.7, 3.7, '#ffcf9f', yaw);      // head
   [x,z] = at(0, -0.2); box(x, base+12.2, z, 4.5, 2.2, 4.5, '#e63946', yaw);  // helmet
   [x,z] = at(0, 2.0); box(x, base+11.4, z, 4.0, 1.0, 0.6, '#08375f', yaw);   // visor
 }
+function ribbon(pts, width, colors, lift) {
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], b = pts[i + 1];
+    const len = Math.hypot(b.x - a.x, b.z - a.z); if (len < 0.5) continue;
+    box((a.x + b.x) / 2, lift, (a.z + b.z) / 2, width, 0.5, len + width * 0.7,
+        colors[i % colors.length], -Math.atan2(b.x - a.x, b.z - a.z));
+  }
+}
 function renderScene(state, t) {
   const cv = gl.canvas, dpr = Math.min(devicePixelRatio || 1, 1.6);
   cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
   gl.viewport(0, 0, cv.width, cv.height);
   gl.enable(gl.DEPTH_TEST);
-  gl.clearColor(0.47, 0.78, 0.95, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.clearColor(0.87, 0.95, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   verts = [];
-  disc(0, ISLAND.seaLevel, 0, 520, '#1d9bf0', 48);                 // sea
-  disc(0, 0.1, 0, ISLAND.radius + 14, '#ffe8a3', 56);              // beach
-  // Terrain grid with district-tinted grass.
-  const step = 13, R = ISLAND.radius;
-  for (let x = -R; x < R; x += step) for (let z = -R; z < R; z += step) {
-    if (Math.hypot(x + step/2, z + step/2) > R) continue;
-    const h = (dx, dz) => terrainHeight(x + dx, z + dz);
-    const c = hex(districtAt(x, z).color), g = hex('#57cc5e');
-    const mix = [g[0]*0.72 + c[0]*0.28, g[1]*0.72 + c[1]*0.28, g[2]*0.72 + c[2]*0.28];
-    quad([x,h(0,step),z+step],[x+step,h(step,step),z+step],[x+step,h(step,0),z],[x,h(0,0),z], mix);
-  }
-  // Ring road + spokes to landmarks.
-  for (let i = 0; i < ROAD_LOOP.length - 1; i++) {
-    const a = ROAD_LOOP[i], b = ROAD_LOOP[i+1];
-    box((a.x+b.x)/2, terrainHeight((a.x+b.x)/2,(a.z+b.z)/2)+0.25, (a.z+b.z)/2,
-        9, 0.5, Math.hypot(b.x-a.x,b.z-a.z)+2, '#5a6270', -Math.atan2(b.x-a.x, b.z-a.z));
-  }
-  for (const L of LANDMARKS) {
-    const n = 12;
-    for (let i = 0; i < n; i++) {
-      const x = L.x * i/n, z = L.z * i/n;
-      box(x, terrainHeight(x,z)+0.2, z, 7, 0.45, 9, '#6c757d', -Math.atan2(L.x, L.z));
+  disc(0, ISLAND.seaLevel, 0, 980, '#1c86a8', 56);                 // sea
+  disc(0, -0.7, 0, ISLAND.radius + 34, '#7fd4e8', 56);             // shallows
+  disc(0, 0, 0, ISLAND.radius + 16, '#ffe8a3', 56);                // beach
+  disc(0, 0.06, 0, ISLAND.radius, '#74c74b', 56);                  // island ground
+  for (const d of DISTRICTS) disc(d.x, 0.12, d.z, d.r * 0.58, d.ground, 40); // district tint
+  // 14 roads: dark asphalt, white shoulders implied by width, yellow dashes.
+  for (const road of ROADS) {
+    ribbon(road.pts, road.width, ['#59626f'], 0.3);
+    for (let i = 0; i < road.pts.length - 1; i++) {
+      const a = road.pts[i], b = road.pts[i + 1], len = Math.hypot(b.x - a.x, b.z - a.z);
+      const n = Math.floor(len / 22);
+      for (let k = 0; k < n; k++) {
+        const f = (k + 0.5) / Math.max(1, n);
+        box(a.x + (b.x - a.x) * f, 0.62, a.z + (b.z - a.z) * f, 1.1, 0.35, 7, '#ffd166',
+            -Math.atan2(b.x - a.x, b.z - a.z));
+      }
     }
   }
-  // Glowing route ribbon to the current target.
-  const rp = routePoints(state.player, state.target);
-  rp.forEach((pt, i) => {
-    if (i % 2) return;
-    box(pt.x, terrainHeight(pt.x, pt.z) + 1.1 + Math.sin(t*4 - i*0.5)*0.35, pt.z,
-        3.4, 0.7, 3.4, i % 4 ? '#ffd60a' : '#ff6b35');
-  });
-  // Target beacon: tall light pillar readable across the island.
-  const ty = terrainHeight(state.target.x, state.target.z);
-  box(state.target.x, ty, state.target.z, 3.2, 62, 3.2, '#ffd60a');
-  box(state.target.x, ty + 62, state.target.z, 9, 9, 9, '#ff6b35', t);
+  // Golden shortest-route ribbon (same polyline the minimap draws).
+  if (state.route && state.route.pts.length > 1) ribbon(state.route.pts, 3.6, ['#ffb020', '#ff6b35'], 1.15);
+  // Target: 90 m cyan beacon + gold ground ring, readable across the island.
+  disc(state.target.x, 0.8, state.target.z, 17, '#ffb020', 32);
+  disc(state.target.x, 0.95, state.target.z, 12, '#19c3e6', 32);
+  box(state.target.x, 0, state.target.z, 4.2, 90, 4.2, '#19c3e6');
+  box(state.target.x, 90, state.target.z, 12, 12, 12, '#ffb020', t);
   for (const hs of HOUSES) {
-    const y = terrainHeight(hs.x, hs.z);
-    box(hs.x, y, hs.z, hs.w, hs.h, hs.w, hs.wall, hs.rot);
-    prism(hs.x, y + hs.h, hs.z, hs.w + 1.6, hs.h * 0.42, hs.w + 1.6, hs.roof, hs.rot);
-    box(hs.x, y + hs.h * 0.35, hs.z + hs.w/2 + 0.2, 2.2, 2.6, 0.4, '#4cc9f0', hs.rot);
+    box(hs.x, 0, hs.z, hs.w, hs.h, hs.w, hs.wall, hs.rot);
+    prism(hs.x, hs.h, hs.z, hs.w + 2.4, hs.h * 0.42, hs.w + 2.4, hs.roof, hs.rot);
+    box(hs.x, hs.h * 0.32, hs.z + hs.w / 2 + 0.3, 3, 3.6, 0.5, '#4cc9f0', hs.rot);
   }
   for (const tr of TREES) drawTree(tr.x, tr.z, tr.s, tr.palm);
-  for (const L of LANDMARKS) drawLandmark(L, t);
-  for (const s of STARS) if (!s.taken)
-    box(s.x, terrainHeight(s.x,s.z) + 4 + Math.sin(t*3 + s.x)*0.8, s.z, 2.6, 2.6, 2.6, '#ffd60a', t*2);
-  // Boats and clouds for horizon life.
-  for (let i = 0; i < 6; i++) {
-    const a = i * 1.13 + 0.4, x = Math.cos(a)*238, z = Math.sin(a)*238;
-    box(x, 0.4, z, 14, 3, 5, '#ffffff', -a); box(x, 3.4, z, 2, 13, 2, '#7f4f24');
-    prism(x, 6, z, 11, 10, 0.7, ['#ff5d8f','#ffd60a','#2ec4b6'][i%3], -a);
+  for (const L of LANDMARKS) {
+    drawLandmark(L, t);
+    box(L.x + 13, 0, L.z + 13, 7, 6, 7, '#ffb020');   // courier charging kiosk
+    prism(L.x + 13, 6, L.z + 13, 9, 3.4, 9, '#e63946');
   }
-  for (let i = 0; i < 14; i++) {
-    const x = Math.sin(i*2.7)*260, z = Math.cos(i*1.9)*260, y = 78 + (i%4)*9;
-    box(x, y, z, 34, 5, 13, '#ffffff'); box(x+12, y+4, z, 20, 5, 11, '#ffffff');
+  for (const s of STARS) if (!s.taken)
+    box(s.x, 5 + Math.sin(t * 3 + s.x) * 1.1, s.z, 3.6, 3.6, 3.6, '#ffd60a', t * 2);
+  for (let i = 0; i < 8; i++) {                        // sailboats
+    const a = i * 0.83 + 0.4, x = Math.cos(a) * 492, z = Math.sin(a) * 492;
+    box(x, 0.4, z, 22, 4, 8, '#ffffff', -a); box(x, 4, z, 2.6, 20, 2.6, '#7f4f24');
+    prism(x, 8, z, 17, 15, 1, ['#ff5d8f', '#ffd60a', '#2ec4b6'][i % 3], -a);
+  }
+  for (let i = 0; i < 20; i++) {                       // block clouds
+    const x = Math.sin(i * 2.7) * 520, z = Math.cos(i * 1.9) * 520, y = 130 + (i % 4) * 16;
+    box(x, y, z, 56, 8, 22, '#ffffff'); box(x + 20, y + 6, z, 34, 8, 18, '#ffffff');
   }
   drawCourier(state.player, t);
   const p = state.player, cam = state.camera;
-  const eye = [p.x - Math.sin(cam.yaw)*cam.dist, terrainHeight(p.x,p.z) + cam.height,
-               p.z - Math.cos(cam.yaw)*cam.dist];
-  const look = [p.x + Math.sin(cam.yaw)*13, terrainHeight(p.x,p.z) + 6,
-                p.z + Math.cos(cam.yaw)*13];
-  const m = mul(perspective(1.05, cv.width/cv.height, 0.5, 900), lookAt(eye, look));
+  const dist = cam.effectiveDist || cam.dist, height = cam.effectiveHeight || cam.height;
+  const eye = [p.x - Math.sin(cam.yaw) * dist, height, p.z - Math.cos(cam.yaw) * dist];
+  const look = [p.x + Math.sin(cam.yaw) * 18, 7, p.z + Math.cos(cam.yaw) * 18];
+  const fovDeg = TUNING.fovStill + (TUNING.fovFast - TUNING.fovStill) *
+    Math.min(1, Math.abs(p.speed) / TUNING.boostSpeed);
+  const m = mul(perspective(fovDeg * Math.PI / 180, cv.width / cv.height, 0.5, 1800), lookAt(eye, look));
   gl.bindBuffer(gl.ARRAY_BUFFER, buf);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.DYNAMIC_DRAW);
   gl.enableVertexAttribArray(locP); gl.enableVertexAttribArray(locC);
   gl.vertexAttribPointer(locP, 3, gl.FLOAT, false, 24, 0);
   gl.vertexAttribPointer(locC, 3, gl.FLOAT, false, 24, 12);
   gl.uniformMatrix4fv(locM, false, m);
+  gl.uniform3fv(locCam, eye);
+  gl.uniform3fv(locFog, hex(ISLAND.fog));
   gl.drawArrays(gl.TRIANGLES, 0, verts.length / 6);
 }
