@@ -41,7 +41,7 @@ const TUNING = {
   walkSpeed: 7.6, sprintSpeed: 12, rideSpeed: 24, boostSpeed: 34,
   rideDrain: 1.15, boostDrain: 8, walkCharge: 1.4, stationCharge: 26,
   pickupRadius: 14, deliverRadius: 16, comboWindow: 45,
-  cameraDist: 44, cameraHeight: 25, fovStill: 60, fovFast: 70,
+  cameraDist: 31, cameraHeight: 17.5, fovStill: 60, fovFast: 70,
 };
 function districtAt(x, z) {
   let best = DISTRICTS[0], bd = 1e18;

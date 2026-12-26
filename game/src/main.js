@@ -51,6 +51,7 @@ function syncPanels() {
       b.innerHTML = `${i + 1} · ${c.tier.label}<br>${c.to.name} · ${c.dist} m<small>${c.reward} coins · +${c.battery} battery · ${c.tier.tag}</small>`;
     });
   } else cards.style.display = 'none';
+  document.getElementById('help').style.display = state.phase === 'choose' ? 'none' : 'block';
 }
 document.querySelectorAll('#cards button').forEach((b, i) =>
   b.addEventListener('click', () => chooseContract(i)));
@@ -107,19 +108,21 @@ function setupShot(name) {
   };
   if (name === '1' || name === 'cover') {          // ride the coast road to the lighthouse
     state.quest = contractFor(LANDMARKS[2], LANDMARKS[0], TIERS[2]);
-    set(6, 252, 0.06, 21, true, LANDMARKS[0], 'deliver', { coins: 340, stars: 9, delivered: 19, battery: 76, combo: 3 });
+    set(6, 252, 0.06, 24, true, LANDMARKS[0], 'deliver', { coins: 340, stars: 9, delivered: 19, battery: 76, combo: 3 });
+    state.camera.dist = 30; state.camera.height = 16.5;
   } else if (name === '2' || name === 'choose') {  // three-choice contracts at the ferris wheel
     state.contracts = makeContracts(LANDMARKS[1]);
     state.quest = state.contracts[1];
     set(216, 125, 1.64, 0, true, LANDMARKS[1], 'choose', { coins: 515, stars: 14, delivered: 28, battery: 64, combo: 4 });
   } else if (name === '3' || name === 'harbor') {  // on foot at Sun Castle, charging kiosk
     state.quest = contractFor(LANDMARKS[1], LANDMARKS[10], TIERS[2]);
-    set(-173, -100, -2.55, 5, false, LANDMARKS[10], 'deliver', { coins: 690, stars: 21, delivered: 43, battery: 38, combo: 2 });
+    set(-173, -100, -2.55, 7, false, LANDMARKS[10], 'deliver', { coins: 690, stars: 21, delivered: 43, battery: 38, combo: 2 });
+    state.camera.dist = 34; state.camera.height = 19;
   } else if (name === '4' || name === 'map') {     // full island map over the live world
     state.quest = contractFor(LANDMARKS[2], LANDMARKS[11], TIERS[2]);
     set(40, 90, 2.6, 14, true, LANDMARKS[11], 'deliver', { coins: 890, stars: 33, delivered: 67, battery: 58, combo: 6 });
     state.showMap = true;
-    for (const id of ['quest', 'stats', 'cards', 'help']) document.getElementById(id).style.display = 'none';
+    for (const id of ['quest', 'stats', 'cards', 'help', 'wall']) document.getElementById(id).style.display = 'none';
   } else if (name === '5' || name === 'summit') {  // volcano horizon ride
     state.quest = contractFor(LANDMARKS[9], LANDMARKS[11], TIERS[1]);
     set(150, -205, 1.35, 22, true, LANDMARKS[11], 'deliver', { coins: 760, stars: 27, delivered: 55, battery: 52, combo: 5 });
