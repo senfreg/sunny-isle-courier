@@ -2,7 +2,7 @@
 
 ![make.fun](https://make.fun/badge/best-open-world-game-20261224-0000.svg) ![rank](https://make.fun/badge/best-open-world-game-20261224-0000/senfreg/sunny-isle-courier/rank.svg) ![reward](https://make.fun/badge/best-open-world-game-20261224-0000/senfreg/sunny-isle-courier/reward.svg)
 
-One island, 96 parcels, one scooter. A bright hand-written WebGL open world
+96 parcels before sunset — battery dies, you walk! Near / mid / far, you choose. One island, one scooter. A bright hand-written WebGL open world
 (no libraries, offline): 5 districts + central plaza, 12 giant landmarks
 (lighthouse, ferris wheel, clock tower, market dome, palm arch, coral bridge,
 windmill, giant tree, waterfall, observatory, sun castle, volcano), 150 houses,

@@ -1,4 +1,5 @@
-// ISLAND RUN / Sunny Isle Courier: 590-node road graph, golden shortest route,
+// ISLAND RUN R3 / Sunny Isle Courier — hook: 96 parcels before sunset, battery dies you walk.
+// 590-node road graph, golden shortest route,
 // near/mid/far contracts and battery trade-offs on one bright open-world island.
 // game/ is plain static files a desktop browser loads offline; this program copies game/
 // and screenshots/ to /output and writes /output/dossier.json with the vendored library.
@@ -29,4 +30,4 @@ try {
   if (e instanceof DossierError) { console.error(e.message); process.exit(1); }
   throw e;
 }
-console.log('ISLAND RUN (590 nodes, 14 roads, 96 parcels, near/mid/far contracts) dossier written to', out);
+console.log('ISLAND RUN R3 (590 nodes, 96 parcels before sunset, near/mid/far) dossier written to', out);
